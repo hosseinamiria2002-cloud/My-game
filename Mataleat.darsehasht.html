@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>آزمون راه‌ها و حمل‌ونقل - پنجم</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Vazirmatn', Tahoma, sans-serif; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; min-height:100vh; overflow-x:hidden; }
+body {
+  background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 40%, #4a4a4a 40%, #2c2c2c 100%);
+  position: relative; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:15px; overflow-x:hidden;
+}
+
+/* ==== پس‌زمینه متحرک ==== */
+.bg-sky { position:fixed; top:0; left:0; width:100%; height:40%; pointer-events:none; z-index:0; overflow:hidden; }
+.cloud { position:absolute; font-size:50px; opacity:0.85; animation:cloudMove linear infinite; }
+@keyframes cloudMove { from { transform:translateX(120vw); } to { transform:translateX(-200px); } }
+.sun { position:absolute; top:15px; right:25px; font-size:55px; animation:sunPulse 3s ease-in-out infinite; filter:drop-shadow(0 0 20px #FFD700); }
+@keyframes sunPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.1); } }
+
+.road { position:fixed; bottom:0; left:0; width:100%; height:60%; background:linear-gradient(180deg,#4a4a4a,#2c2c2c); z-index:0; overflow:hidden; }
+.road-line { position:absolute; left:50%; transform:translateX(-50%); width:8px; height:100%; background:repeating-linear-gradient(180deg, #FFD700 0px, #FFD700 40px, transparent 40px, transparent 80px); animation:roadMove 1s linear infinite; }
+@keyframes roadMove { from { background-position:0 0; } to { background-position:0 80px; } }
+.road-side { position:absolute; top:0; width:6px; height:100%; background:#fff; opacity:0.8; }
+.road-side.left { left:15%; }
+.road-side.right { right:15%; }
+
+.car { position:absolute; font-size:32px; animation:carMove linear infinite; }
+.car1 { top:30%; animation-duration:4s; }
+.car2 { top:55%; animation-duration:6s; animation-delay:1s; transform:scaleX(-1); }
+.car3 { top:80%; animation-duration:5s; animation-delay:2s; }
+.car4 { top:45%; animation-duration:7s; animation-delay:3s; transform:scaleX(-1); }
+@keyframes carMove { from { left:-80px; } to { left:100%; } }
+
+/* ==== ظرف اصلی ==== */
+.container {
+  position:relative; z-index:10; width:100%; max-width:620px;
+  background: rgba(255,255,255,0.97); border-radius:22px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 4px #FFD700, 0 0 0 8px #1e3a5f;
+  padding:24px 20px; animation:fadeIn 0.8s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+.screen { display:none; }
+.screen.active { display:block; animation:slideIn 0.5s ease; }
+@keyframes slideIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+
+/* ==== صفحه شروع ==== */
+h1.title {
+  text-align:center; font-size:clamp(20px,5vw,28px); color:#1e3a5f;
+  margin-bottom:8px; text-shadow:2px 2px 0 #FFD700;
+  animation:titleGlow 2s ease-in-out infinite;
+}
+@keyframes titleGlow { 0%,100%{ text-shadow:2px 2px 0 #FFD700, 0 0 10px rgba(255,215,0,0.5); } 50%{ text-shadow:2px 2px 0 #FFD700, 0 0 25px rgba(255,215,0,0.9); } }
+.subtitle { text-align:center; color:#555; font-size:clamp(13px,3.5vw,15px); margin-bottom:22px; }
+.car-emoji-row { text-align:center; font-size:clamp(28px,8vw,42px); margin:10px 0 20px; letter-spacing:10px; animation:bounce 2s ease-in-out infinite; }
+@keyframes bounce { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
+
+label.lbl { display:block; font-size:14px; color:#1e3a5f; font-weight:700; margin-bottom:8px; }
+input.name-input {
+  width:100%; padding:14px 16px; border:2px solid #1e3a5f; border-radius:12px;
+  font-size:16px; font-family:inherit; text-align:center; outline:none;
+  transition:all 0.3s; background:#f8fbff;
+}
+input.name-input:focus { border-color:#FFD700; box-shadow:0 0 0 4px rgba(255,215,0,0.3); background:#fff; }
+
+.btn {
+  display:block; width:100%; padding:15px; margin-top:16px; border:none;
+  border-radius:14px; font-family:inherit; font-size:clamp(15px,4vw,17px); font-weight:800;
+  color:#fff; cursor:pointer; transition:all 0.25s; position:relative; overflow:hidden;
+  box-shadow:0 5px 15px rgba(0,0,0,0.25);
+}
+.btn:active { transform:scale(0.97); }
+.btn-start {
+  background:linear-gradient(135deg,#28a745,#1e7e34);
+  animation:startPulse 2s ease-in-out infinite;
+}
+@keyframes startPulse { 0%,100%{ box-shadow:0 5px 15px rgba(40,167,69,0.4); } 50%{ box-shadow:0 5px 25px rgba(40,167,69,0.9), 0 0 30px rgba(40,167,69,0.5); } }
+.btn-start:hover { background:linear-gradient(135deg,#34ce57,#28a745); transform:translateY(-2px); }
+
+.designer { text-align:center; margin-top:16px; font-size:13px; color:#888; font-weight:600; }
+.designer span { color:#c0392b; }
+
+.error-msg { color:#e74c3c; text-align:center; font-size:13px; margin-top:8px; font-weight:700; display:none; }
+.error-msg.show { display:block; animation:shake 0.5s; }
+@keyframes shake { 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-8px); } 75%{ transform:translateX(8px); } }
+
+/* ==== صفحه سوال ==== */
+.quiz-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:14px; flex-wrap:wrap; gap:8px;
+}
+.q-progress-text { font-size:13px; font-weight:700; color:#1e3a5f; }
+.timer {
+  background:#1e3a5f; color:#FFD700; padding:7px 14px; border-radius:20px;
+  font-weight:800; font-size:14px; font-variant-numeric:tabular-nums;
+  display:flex; align-items:center; gap:6px; transition:all 0.3s;
+}
+.timer.warning { background:#e74c3c; color:#fff; animation:pulseTimer 0.8s infinite; }
+@keyframes pulseTimer { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.08); } }
+
+.progress-bar { width:100%; height:10px; background:#e0e0e0; border-radius:10px; overflow:hidden; margin-bottom:18px; }
+.progress-fill { height:100%; background:linear-gradient(90deg,#28a745,#FFD700); width:0%; transition:width 0.4s ease; border-radius:10px; }
+
+.q-number-badge {
+  display:inline-block; background:#FFD700; color:#1e3a5f;
+  padding:4px 14px; border-radius:20px; font-weight:800; font-size:13px; margin-bottom:12px;
+}
+.q-text {
+  font-size:clamp(15px,4vw,18px); color:#1e3a5f; font-weight:700;
+  line-height:1.7; margin-bottom:18px; padding:14px; background:#f0f7ff;
+  border-right:5px solid #28a745; border-radius:10px;
+}
+
+.options { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
+.option {
+  padding:14px 16px; background:#fff; border:2px solid #d0d0d0; border-radius:12px;
+  cursor:pointer; transition:all 0.25s; font-size:15px; text-align:right; color:#333;
+}
+.option:hover { border-color:#28a745; background:#f0fff4; transform:translateX(-4px); }
+.option.selected { background:linear-gradient(135deg,#28a745,#1e7e34); color:#fff; border-color:#28a745; font-weight:700; transform:scale(1.02); box-shadow:0 4px 12px rgba(40,167,69,0.4); }
+.option.selected::before { content:'✓ '; font-weight:900; }
+
+.fill-input, .short-textarea {
+  width:100%; padding:14px; border:2px solid #1e3a5f; border-radius:12px;
+  font-family:inherit; font-size:15px; outline:none; transition:all 0.3s;
+  background:#f8fbff; text-align:right; resize:vertical;
+}
+.short-textarea { min-height:100px; }
+.fill-input:focus, .short-textarea:focus { border-color:#FFD700; box-shadow:0 0 0 4px rgba(255,215,0,0.3); background:#fff; }
+
+.nav-buttons { display:flex; gap:10px; margin-top:18px; }
+.btn-nav {
+  flex:1; padding:13px; border:none; border-radius:12px; font-family:inherit;
+  font-size:15px; font-weight:700; cursor:pointer; transition:all 0.25s; color:#fff;
+}
+.btn-prev { background:#6c757d; }
+.btn-prev:hover:not(:disabled) { background:#5a6268; }
+.btn-next { background:linear-gradient(135deg,#007bff,#0056b3); }
+.btn-next:hover { background:linear-gradient(135deg,#0099ff,#007bff); transform:translateY(-2px); }
+.btn-nav:disabled { opacity:0.35; cursor:not-allowed; }
+.btn-finish { background:linear-gradient(135deg,#e74c3c,#c0392b); }
+
+.footer-credit { text-align:center; margin-top:16px; padding-top:12px; border-top:1px dashed #ccc; font-size:12px; color:#888; font-weight:600; }
+.footer-credit span { color:#c0392b; font-weight:800; }
+
+/* ==========================================================
+   صفحه نتایج — طراحی فشرده برای یک اسکرین‌شات
+   ========================================================== */
+#screen-result .container { max-width: 620px; }
+
+.result-title {
+  text-align:center; font-size:clamp(18px,5vw,24px); font-weight:900;
+  color:#1e3a5f; margin-bottom:4px; animation:celebration 1.5s ease-in-out infinite;
+  text-shadow:2px 2px 0 #FFD700, 0 0 15px rgba(255,215,0,0.7);
+}
+@keyframes celebration { 0%,100%{ transform:scale(1) rotate(-1deg); } 50%{ transform:scale(1.04) rotate(1deg); } }
+.result-sub { text-align:center; color:#555; font-size:12px; margin-bottom:10px; }
+.result-name {
+  text-align:center; font-size:14px; font-weight:800; color:#28a745;
+  margin-bottom:10px; background:#f0fff4; padding:8px; border-radius:8px;
+  border:1.5px solid #28a745;
+}
+.result-meta {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:11px; color:#666; margin-bottom:10px; padding:0 4px;
+}
+
+.answers-grid {
+  display:grid; grid-template-columns: 1fr; gap:6px; margin-bottom:10px;
+}
+.answer-card {
+  background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:8px 10px;
+  border-right:4px solid #007bff; animation:cardIn 0.3s ease backwards;
+  page-break-inside: avoid;
+}
+.answer-card:nth-child(1) { animation-delay:0.05s; }
+.answer-card:nth-child(2) { animation-delay:0.1s; }
+.answer-card:nth-child(3) { animation-delay:0.15s; }
+.answer-card:nth-child(4) { animation-delay:0.2s; }
+.answer-card:nth-child(5) { animation-delay:0.25s; }
+.answer-card:nth-child(6) { animation-delay:0.3s; }
+@keyframes cardIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.ac-num {
+  display:inline-block; background:#1e3a5f; color:#FFD700; width:20px; height:20px;
+  line-height:20px; text-align:center; border-radius:50%; font-size:11px; font-weight:800;
+  margin-left:6px; vertical-align:middle;
+}
+.ac-q { font-size:11.5px; font-weight:700; color:#1e3a5f; margin-bottom:4px; line-height:1.5; }
+.ac-a {
+  font-size:12px; color:#333; background:#f8f9fa; padding:5px 8px; border-radius:6px;
+  min-height:22px; border-right:3px solid #28a745; line-height:1.5;
+  word-break: break-word;
+}
+.ac-a.empty { color:#999; font-style:italic; border-right-color:#e74c3c; }
+
+.result-footer {
+  text-align:center; font-size:10px; color:#888; margin-top:8px; padding-top:6px;
+  border-top:1px dashed #ccc; font-weight:600;
+}
+.result-footer span { color:#c0392b; font-weight:800; }
+
+.btn-screenshot {
+  background:linear-gradient(135deg,#9b59b6,#8e44ad); margin-top:10px; padding:11px;
+  font-size:14px;
+}
+.btn-screenshot:hover { background:linear-gradient(135deg,#b07cd6,#9b59b6); }
+
+/* Confetti canvas */
+#confetti-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:100; }
+
+/* responsive */
+@media (max-width:480px) {
+  .container { padding:18px 14px; border-radius:16px; }
+  .q-text { padding:10px; font-size:14px; }
+  .option { padding:12px; font-size:14px; }
+  .nav-buttons { flex-direction:column; }
+  .ac-q { font-size:11px; }
+  .ac-a { font-size:11.5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- پس‌زمینه -->
+<div class="bg-sky">
+  <div class="sun">☀️</div>
+  <div class="cloud" style="top:10%; animation-duration:35s;">☁️</div>
+  <div class="cloud" style="top:25%; animation-duration:50s; animation-delay:5s; font-size:40px;">☁️</div>
+  <div class="cloud" style="top:5%; animation-duration:45s; animation-delay:12s; font-size:35px;">☁️</div>
+</div>
+<div class="road">
+  <div class="road-side left"></div>
+  <div class="road-side right"></div>
+  <div class="road-line"></div>
+  <div class="car car1">🚗</div>
+  <div class="car car2">🚕</div>
+  <div class="car car3">🚚</div>
+  <div class="car car4">🚌</div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ============ صفحه ۱: شروع ============ -->
+<div class="container">
+  <div id="screen-start" class="screen active">
+    <h1 class="title">🚦 آزمون راه‌ها و حمل‌ونقل 🚗</h1>
+    <p class="subtitle">درس هشتم مطالعات اجتماعی - پایه پنجم</p>
+    <div class="car-emoji-row">🚗 🚕 🚌 🚚</div>
+
+    <label class="lbl" for="studentName">نام و نام خانوادگی:</label>
+    <input type="text" id="studentName" class="name-input" placeholder="نام خود را وارد کنید..." autocomplete="off">
+    <div class="error-msg" id="nameError">لطفاً نام خود را وارد کنید</div>
+
+    <button class="btn btn-start" id="btnStart">🚀 شروع آزمون 🚀</button>
+    <div class="designer">طراح: <span>حسین امیری</span></div>
+  </div>
+
+  <!-- ============ صفحه ۲: سوالات ============ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <div class="q-progress-text" id="progressText">سوال ۱ از ۶</div>
+      <div class="timer" id="timer">⏱ ۲۰:۰۰</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="q-number-badge" id="qBadge">سوال ۱</div>
+    <div class="q-text" id="qText">...</div>
+    <div id="qBody"></div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-nav btn-prev" id="btnPrev">⬅ سوال قبلی</button>
+      <button class="btn btn-nav btn-next" id="btnNext">سوال بعدی ➡</button>
+    </div>
+
+    <div class="footer-credit">طراح: <span>حسین امیری</span></div>
+  </div>
+
+  <!-- ============ صفحه ۳: نتایج ============ -->
+  <div id="screen-result" class="screen">
+    <div class="result-title">🌟 آفرین بر تو پسر پرتلاش! 🌟</div>
+    <div class="result-sub">همه پاسخ‌ها در همین صفحه است — یک اسکرین‌شات بگیر و بفرست.</div>
+    <div class="result-name" id="resName">-</div>
+    <div class="result-meta">
+      <span id="resTime">⏱ زمان: -</span>
+      <span id="resDate">📅 -</span>
+    </div>
+    <div class="answers-grid" id="answersList"></div>
+    <button class="btn btn-screenshot" id="btnShot">📸 راهنما: از همین صفحه اسکرین‌شات بگیر</button>
+    <div class="result-footer">طراح: <span>حسین امیری</span></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   آرایه سوالات — نسخه به‌روزشده
+   ========================================================= */
+const QUESTIONS = [
+  {
+    type: 'mc',
+    text: 'کدام گزینه جزو واردات استان گیلان است؟',
+    options: ['برنج', 'پسته', 'پرتقال', 'چای'],
+    correct: 1
+  },
+  {
+    type: 'fill',
+    text: 'رانندگی کردن با سرعت زیاد نشانه ______ و ______ نیست.',
+    placeholder: 'پاسخ خود را اینجا بنویسید...'
+  },
+  {
+    type: 'fill',
+    text: 'به وسایلی که برای حمل بار و مسافر ساخته شده‌اند، وسایل ______ می‌گویند.',
+    placeholder: 'پاسخ خود را اینجا بنویسید...'
+  },
+  {
+    type: 'short',
+    text: 'سه نوع راه را نام ببرید.',
+    placeholder: 'پاسخ خود را اینجا بنویسید...'
+  },
+  {
+    type: 'short',
+    text: 'بازرگانی را تعریف کنید.',
+    placeholder: 'پاسخ خود را اینجا بنویسید...'
+  },
+  {
+    type: 'short',
+    text: 'در راه‌های جاده‌ای، آزادراه یعنی چه؟',
+    placeholder: 'پاسخ خود را اینجا بنویسید...'
+  }
+];
+
+/* =========================================================
+   متغیرهای حالت
+   ========================================================= */
+let currentIndex = 0;
+let answers = new Array(QUESTIONS.length).fill('');
+let selectedMC = new Array(QUESTIONS.length).fill(-1);
+let studentName = '';
+let timeLeft = 20 * 60;
+let timerInterval = null;
+let audioCtx = null;
+let startTime = null;
+
+/* =========================================================
+   افکت‌های صوتی
+   ========================================================= */
+function getAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { return null; }
+  }
+  return audioCtx;
+}
+function playTone(freq, dur, type='sine', vol=0.15) {
+  const ctx = getAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(); osc.stop(ctx.currentTime + dur);
+}
+const SFX = {
+  click:  () => playTone(600, 0.08, 'square', 0.1),
+  correct:() => { playTone(800, 0.12); setTimeout(()=>playTone(1200, 0.18), 120); },
+  wrong:  () => playTone(180, 0.3, 'sawtooth', 0.2),
+  horn:   () => { playTone(420, 0.15, 'sawtooth', 0.12); setTimeout(()=>playTone(520,0.15,'sawtooth',0.12),150); },
+  win:    () => {
+    [523, 659, 784, 1046].forEach((f,i)=>setTimeout(()=>playTone(f, 0.4, 'triangle', 0.18), i*150));
+    setTimeout(()=>{ [1046,1318].forEach((f,i)=>setTimeout(()=>playTone(f,0.5,'triangle',0.15), i*200)); }, 700);
+  },
+  tick:   () => playTone(1000, 0.05, 'sine', 0.08)
+};
+
+/* =========================================================
+   عناصر DOM
+   ========================================================= */
+const screens = {
+  start: document.getElementById('screen-start'),
+  quiz: document.getElementById('screen-quiz'),
+  result: document.getElementById('screen-result')
+};
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   شروع آزمون
+   ========================================================= */
+document.getElementById('btnStart').addEventListener('click', () => {
+  const nameInput = document.getElementById('studentName');
+  const nameErr = document.getElementById('nameError');
+  const val = nameInput.value.trim();
+  if (val.length < 2) {
+    nameErr.classList.add('show');
+    nameInput.style.borderColor = '#e74c3c';
+    SFX.wrong();
+    return;
+  }
+  SFX.correct();
+  studentName = val;
+  nameErr.classList.remove('show');
+  startQuiz();
+});
+
+document.getElementById('studentName').addEventListener('input', () => {
+  document.getElementById('nameError').classList.remove('show');
+  document.getElementById('studentName').style.borderColor = '#1e3a5f';
+});
+document.getElementById('studentName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('btnStart').click();
+});
+
+function startQuiz() {
+  currentIndex = 0;
+  answers = new Array(QUESTIONS.length).fill('');
+  selectedMC = new Array(QUESTIONS.length).fill(-1);
+  timeLeft = 20 * 60;
+  startTime = Date.now();
+  showScreen('quiz');
+  renderQuestion();
+  updateTimerDisplay();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft === 300) SFX.horn();
+    if (timeLeft <= 5 && timeLeft > 0) SFX.tick();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishQuiz(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(Math.max(timeLeft,0) / 60).toString().padStart(2,'0');
+  const s = (Math.max(timeLeft,0) % 60).toString().padStart(2,'0');
+  const t = document.getElementById('timer');
+  t.textContent = `⏱ ${m}:${s}`;
+  if (timeLeft <= 300) t.classList.add('warning');
+  else t.classList.remove('warning');
+}
+
+/* =========================================================
+   نمایش سوال
+   ========================================================= */
+function renderQuestion() {
+  const q = QUESTIONS[currentIndex];
+  document.getElementById('progressText').textContent = `سوال ${currentIndex+1} از ${QUESTIONS.length}`;
+  document.getElementById('qBadge').textContent = `سوال ${toPersianNum(currentIndex+1)}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('progressFill').style.width = `${((currentIndex+1)/QUESTIONS.length)*100}%`;
+
+  const body = document.getElementById('qBody');
+  body.innerHTML = '';
+
+  if (q.type === 'mc') {
+    const wrap = document.createElement('div');
+    wrap.className = 'options';
+    q.options.forEach((opt, i) => {
+      const el = document.createElement('div');
+      el.className = 'option' + (selectedMC[currentIndex] === i ? ' selected' : '');
+      el.textContent = ` ${toPersianLetter(i)}) ${opt}`;
+      el.addEventListener('click', () => {
+        SFX.click();
+        selectedMC[currentIndex] = i;
+        answers[currentIndex] = opt;
+        wrap.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+      });
+      wrap.appendChild(el);
+    });
+    body.appendChild(wrap);
+  } else if (q.type === 'fill') {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'fill-input';
+    input.placeholder = q.placeholder || '';
+    input.value = answers[currentIndex] || '';
+    input.addEventListener('input', () => {
+      answers[currentIndex] = input.value;
+    });
+    body.appendChild(input);
+    setTimeout(() => input.focus(), 100);
+  } else if (q.type === 'short') {
+    const ta = document.createElement('textarea');
+    ta.className = 'short-textarea';
+    ta.placeholder = q.placeholder || '';
+    ta.value = answers[currentIndex] || '';
+    ta.addEventListener('input', () => {
+      answers[currentIndex] = ta.value;
+    });
+    body.appendChild(ta);
+  }
+
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  btnPrev.disabled = currentIndex === 0;
+  if (currentIndex === QUESTIONS.length - 1) {
+    btnNext.textContent = '✅ پایان و مشاهده نتیجه';
+    btnNext.classList.add('btn-finish');
+  } else {
+    btnNext.textContent = 'سوال بعدی ➡';
+    btnNext.classList.remove('btn-finish');
+  }
+}
+
+function toPersianNum(n) {
+  return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+}
+function toPersianLetter(i) {
+  return ['الف','ب','ج','د'][i] || '';
+}
+
+/* =========================================================
+   دکمه‌های ناوبری
+   ========================================================= */
+document.getElementById('btnPrev').addEventListener('click', () => {
+  if (currentIndex > 0) {
+    SFX.horn();
+    currentIndex--;
+    renderQuestion();
+  }
+});
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  const q = QUESTIONS[currentIndex];
+  if (q.type === 'mc' && selectedMC[currentIndex] === -1) {
+    SFX.wrong(); alert('لطفاً یک گزینه انتخاب کنید.'); return;
+  }
+  if ((q.type === 'fill' || q.type === 'short') && !answers[currentIndex].trim()) {
+    SFX.wrong(); alert('لطفاً پاسخ خود را بنویسید.'); return;
+  }
+
+  if (currentIndex < QUESTIONS.length - 1) {
+    SFX.horn();
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz(false);
+  }
+});
+
+/* =========================================================
+   پایان آزمون و نتایج (تک صفحه‌ای فشرده)
+   ========================================================= */
+function finishQuiz(timeUp) {
+  clearInterval(timerInterval);
+  showScreen('result');
+  document.getElementById('resName').textContent = `👤 ${studentName}`;
+
+  // زمان صرف‌شده
+  const elapsed = startTime ? Math.floor((Date.now() - startTime)/1000) : 0;
+  const em = Math.floor(elapsed/60).toString().padStart(2,'0');
+  const es = (elapsed%60).toString().padStart(2,'0');
+  document.getElementById('resTime').textContent = `⏱ زمان صرف‌شده: ${toPersianNum(em)}:${toPersianNum(es)}`;
+
+  // تاریخ
+  try {
+    const d = new Date();
+    const dateStr = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+    document.getElementById('resDate').textContent = `📅 ${toPersianNum(dateStr)}`;
+  } catch(e) {}
+
+  const list = document.getElementById('answersList');
+  list.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'answer-card';
+    const ans = (answers[i] || '').trim();
+    let statusIcon = '';
+    if (q.type === 'mc') {
+      statusIcon = selectedMC[i] === q.correct ? ' ✅' : ' ❌';
+    }
+    // کوتاه‌سازی متن سوال طولانی
+    const qShort = q.text.length > 90 ? q.text.substring(0, 87) + '…' : q.text;
+    card.innerHTML = `
+      <div class="ac-q"><span class="ac-num">${toPersianNum(i+1)}</span>${escapeHTML(qShort)}${statusIcon}</div>
+      <div class="ac-a ${ans ? '' : 'empty'}">${ans ? escapeHTML(ans) : '— بدون پاسخ —'}</div>
+    `;
+    list.appendChild(card);
+  });
+
+  if (timeUp) {
+    document.querySelector('.result-sub').textContent = '⏰ زمان به پایان رسید! پاسخ‌های شما ثبت شد.';
+  }
+
+  setTimeout(() => {
+    SFX.win();
+    launchConfetti();
+  }, 300);
+
+  document.getElementById('btnShot').onclick = () => {
+    SFX.click();
+    alert('📸 لطفاً از همین صفحه (که همه پاسخ‌ها در آن دیده می‌شود) یک اسکرین‌شات بگیرید و برای معلم بفرستید.');
+  };
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* =========================================================
+   Confetti
+   ========================================================= */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#F7B731','#FC5C65','#20BF6B','#8854D0'];
+  const particles = [];
+  for (let i=0; i<160; i++) {
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: -20 - Math.random()*canvas.height*0.5,
+      w: 6 + Math.random()*8,
+      h: 8 + Math.random()*10,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      vy: 2 + Math.random()*4,
+      vx: -2 + Math.random()*4,
+      rot: Math.random()*Math.PI*2,
+      vrot: -0.1 + Math.random()*0.2
+    });
+  }
+  const start = Date.now();
+  function animate() {
+    if (Date.now() - start > 8000) {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      return;
+    }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      p.vy += 0.05;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+      if (p.y > canvas.height + 30) {
+        p.y = -20;
+        p.x = Math.random()*canvas.width;
+      }
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+window.addEventListener('resize', () => {
+  const c = document.getElementById('confetti-canvas');
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+});
+
+window.addEventListener('load', () => {
+  document.getElementById('confetti-canvas').width = window.innerWidth;
+  document.getElementById('confetti-canvas').height = window.innerHeight;
+});
+</script>
+</body>
+</html>
