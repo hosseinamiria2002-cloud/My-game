@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>آزمون مطالعات اجتماعی — دروس ۹ و ۱۰</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Vazirmatn', Tahoma, sans-serif; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    width:100%; min-height:100vh; overflow-x:hidden;
+    background: linear-gradient(-45deg, #1a0033, #2d1b69, #0f3460, #16213e, #3a0ca3);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color:#fff;
+  }
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  #particles { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .particle { position:absolute; border-radius:50%; animation: floatUp linear infinite; opacity:0.7; }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0.5); opacity:0; }
+    10% { opacity:0.8; }
+    90% { opacity:0.8; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity:0; }
+  }
+  .screen {
+    position:relative; z-index:2;
+    min-height:100vh; width:100%;
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    padding: 20px 15px;
+  }
+  .screen.active { display:flex; animation: fadeIn 0.6s ease; }
+  @keyframes fadeIn {
+    from { opacity:0; transform: scale(0.95); }
+    to { opacity:1; transform: scale(1); }
+  }
+  .glass {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  #startScreen .glass { padding: 40px 30px; max-width: 500px; width:100%; text-align:center; }
+  .main-title {
+    font-size: clamp(1.4rem, 5vw, 2.2rem); font-weight: 800;
+    background: linear-gradient(90deg, #00f2fe, #4facfe, #a855f7, #ec4899, #00f2fe);
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shineText 4s linear infinite;
+    margin-bottom: 10px; line-height:1.4;
+  }
+  @keyframes shineText {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  .subtitle { font-size: clamp(0.95rem, 3.5vw, 1.15rem); color:#c4b5fd; margin-bottom: 25px; font-weight:500; }
+  #nameInput {
+    width:100%; padding: 16px 18px; font-size: 1.05rem;
+    border: 2px solid rgba(255,255,255,0.25); border-radius: 14px;
+    background: rgba(255,255,255,0.08); color:#fff; text-align:center;
+    outline:none; transition: all 0.3s; margin-bottom: 20px;
+  }
+  #nameInput::placeholder { color: rgba(255,255,255,0.5); }
+  #nameInput:focus {
+    border-color:#00f2fe; box-shadow: 0 0 20px rgba(0,242,254,0.5);
+    background: rgba(255,255,255,0.12);
+  }
+  .btn-start {
+    width:100%; padding: 18px; font-size: 1.2rem; font-weight:800;
+    border:none; border-radius: 14px;
+    background: linear-gradient(135deg, #00f2fe, #4facfe, #a855f7);
+    background-size: 200% 200%; color:#fff; cursor:pointer;
+    box-shadow: 0 6px 25px rgba(0,242,254,0.5);
+    animation: pulseBtn 2s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+  @keyframes pulseBtn {
+    0%,100% { box-shadow: 0 6px 25px rgba(0,242,254,0.5); }
+    50% { box-shadow: 0 6px 40px rgba(168,85,247,0.8); }
+  }
+  .btn-start:hover { transform: scale(1.03); }
+  .btn-start:active { transform: scale(0.97); }
+  .btn-start:disabled { opacity:0.5; cursor:not-allowed; animation:none; background: linear-gradient(135deg, #666, #444); box-shadow:none; }
+  .designer { margin-top: 20px; font-size: 0.9rem; color: #a5b4fc; font-weight:600; }
+  #quizScreen { justify-content: flex-start; padding-top: 15px; }
+  .top-bar {
+    width:100%; max-width: 750px;
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 10px 15px; margin-bottom: 12px;
+  }
+  .timer {
+    font-size: 1.15rem; font-weight:800;
+    padding: 8px 18px; border-radius: 12px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color:#00f2fe; text-shadow: 0 0 10px #00f2fe;
+    transition: all 0.3s; direction: ltr;
+  }
+  .timer.warning {
+    color:#ff3860; border-color:#ff3860;
+    text-shadow: 0 0 12px #ff3860; animation: blink 0.6s infinite;
+  }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+  .student-name-display { font-size:0.9rem; color:#c4b5fd; font-weight:600; }
+  .q-numbers {
+    width:100%; max-width: 750px;
+    display:grid; grid-template-columns: repeat(5, 1fr);
+    gap: 6px; margin-bottom: 14px; padding: 10px;
+    border-radius: 14px; background: rgba(0,0,0,0.25);
+  }
+  .q-num {
+    padding: 8px 0; text-align:center;
+    font-size: 0.9rem; font-weight:700; border-radius: 8px;
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5);
+    cursor:pointer; transition: all 0.25s; border: 1px solid transparent;
+  }
+  .q-num.answered { background: rgba(79,172,254,0.3); color:#93c5fd; border-color: rgba(79,172,254,0.6); }
+  .q-num.current {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color:#1a0033; transform: scale(1.15);
+    box-shadow: 0 0 15px rgba(251,191,36,0.9);
+    border-color:#fbbf24; font-weight:900;
+  }
+  .question-card {
+    width:100%; max-width: 750px;
+    padding: 25px 22px; margin-bottom: 15px;
+    flex:1; display:flex; flex-direction:column;
+    animation: slideIn 0.5s ease;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform: translateX(-30px); }
+    to { opacity:1; transform: translateX(0); }
+  }
+  .q-header {
+    display:flex; align-items:center; gap:12px;
+    margin-bottom: 18px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .q-badge {
+    padding: 6px 14px; border-radius: 10px;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    font-size: 0.85rem; font-weight:800; white-space:nowrap;
+  }
+  .q-type { font-size: 0.8rem; color:#fbbf24; font-weight:700; }
+  .q-text {
+    font-size: clamp(1rem, 3.8vw, 1.15rem);
+    font-weight: 700; line-height: 1.9;
+    margin-bottom: 20px; color:#fff;
+  }
+  .options { display:flex; flex-direction:column; gap:10px; }
+  .option {
+    padding: 15px 18px; border-radius: 14px;
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.15);
+    font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+    font-weight:600; cursor:pointer;
+    transition: all 0.25s; text-align:right; color:#fff;
+    position:relative; overflow:hidden; line-height:1.7;
+  }
+  .option:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(0,242,254,0.6);
+    transform: translateX(-5px);
+  }
+  .option.selected {
+    background: linear-gradient(135deg, rgba(0,242,254,0.3), rgba(168,85,247,0.3));
+    border-color:#00f2fe; box-shadow: 0 0 20px rgba(0,242,254,0.5);
+  }
+  .option .opt-letter {
+    display:inline-block; width: 28px; height: 28px; line-height:28px;
+    text-align:center; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    margin-left: 10px; font-weight:800; font-size:0.85rem;
+  }
+  .option.selected .opt-letter { background: #00f2fe; color:#1a0033; }
+  .desc-textarea {
+    width:100%; min-height: 140px; padding: 15px;
+    border-radius: 14px; border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07); color:#fff;
+    font-size: 1rem; line-height:1.8; resize: vertical;
+    outline:none; transition: all 0.3s; font-family: inherit;
+  }
+  .desc-textarea::placeholder { color: rgba(255,255,255,0.45); }
+  .desc-textarea:focus {
+    border-color:#00f2fe; box-shadow: 0 0 20px rgba(0,242,254,0.4);
+    background: rgba(255,255,255,0.12);
+  }
+  .nav-buttons { width:100%; max-width: 750px; display:flex; gap:10px; margin-bottom: 10px; }
+  .nav-btn {
+    flex:1; padding: 14px; font-size: 1rem; font-weight:800;
+    border:none; border-radius: 12px; cursor:pointer; transition: all 0.25s;
+  }
+  .nav-btn.prev {
+    background: rgba(255,255,255,0.12); color:#fff;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .nav-btn.next {
+    background: linear-gradient(135deg, #4facfe, #a855f7);
+    color:#fff; box-shadow: 0 4px 15px rgba(79,172,254,0.5);
+  }
+  .nav-btn:disabled { opacity:0.3; cursor:not-allowed; }
+  .nav-btn:not(:disabled):hover { transform: translateY(-2px); }
+  .nav-btn:not(:disabled):active { transform: scale(0.97); }
+  .footer-designer { font-size:0.85rem; color:#a5b4fc; font-weight:600; margin-top: 5px; }
+  
+  /* صفحه بازخورد */
+  #feedbackScreen { justify-content: flex-start; padding: 15px; overflow-y: auto; }
+  .feedback-wrap { width:100%; max-width: 900px; margin: 0 auto; }
+  .feedback-title {
+    font-size: clamp(1.3rem, 5vw, 2rem); font-weight: 900;
+    text-align:center; margin-bottom: 4px;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b, #ec4899, #fbbf24);
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shineText 3s linear infinite;
+  }
+  .sticker {
+    font-size: clamp(2.2rem, 9vw, 3.5rem); text-align:center; margin: 2px 0 6px;
+    animation: bounceSticker 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(251,191,36,0.8));
+  }
+  @keyframes bounceSticker {
+    0%,100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+  
+  /* تب‌های بزرگ و پرزرق‌وبرق */
+  .page-indicator {
+    display:flex; justify-content:center; gap:12px;
+    margin: 12px 0 16px;
+  }
+  .page-dot {
+    flex:1;
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    font-size: clamp(0.95rem, 3.5vw, 1.15rem);
+    font-weight: 900;
+    color: rgba(255,255,255,0.55);
+    cursor:pointer;
+    transition: all 0.3s;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    letter-spacing:0.5px;
+  }
+  .page-dot::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    animation: sweep 3s infinite;
+  }
+  @keyframes sweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .page-dot.active {
+    background: linear-gradient(135deg, #00f2fe, #4facfe, #a855f7, #ec4899);
+    background-size: 300% 300%;
+    animation: gradientMove 3s ease infinite, pulseTab 1.8s ease-in-out infinite;
+    color:#fff;
+    border-color: #fff;
+    box-shadow: 0 0 30px rgba(0,242,254,0.9), 0 0 60px rgba(168,85,247,0.5), inset 0 0 20px rgba(255,255,255,0.3);
+    transform: scale(1.05);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes pulseTab {
+    0%,100% { box-shadow: 0 0 30px rgba(0,242,254,0.9), 0 0 60px rgba(168,85,247,0.5), inset 0 0 20px rgba(255,255,255,0.3); }
+    50% { box-shadow: 0 0 45px rgba(0,242,254,1), 0 0 80px rgba(236,72,153,0.7), inset 0 0 25px rgba(255,255,255,0.4); }
+  }
+  
+  .feedback-page { display:none; animation: fadeIn 0.4s; }
+  .feedback-page.active { display:block; }
+  
+  .score-box {
+    padding: 18px; border-radius: 18px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.2);
+    text-align:center;
+    margin-bottom: 12px;
+  }
+  .score-box h3 { font-size: 1.05rem; margin-bottom: 12px; color:#00f2fe; text-shadow: 0 0 10px #00f2fe; }
+  .score-item { padding: 11px; margin-bottom: 8px; border-radius: 12px; font-size: 0.95rem; font-weight:700; }
+  .score-item.correct { background: rgba(34,197,94,0.25); color:#86efac; border: 1px solid rgba(34,197,94,0.5); }
+  .score-item.wrong { background: rgba(239,68,68,0.25); color:#fca5a5; border: 1px solid rgba(239,68,68,0.5); }
+  .score-item.total {
+    background: linear-gradient(135deg, rgba(251,191,36,0.3), rgba(245,158,11,0.3));
+    color:#fde68a; border: 1px solid rgba(251,191,36,0.6); font-size: 1.1rem;
+  }
+  .student-info { margin-top:8px; font-size:0.9rem; color:#c4b5fd; }
+  .student-info b { color:#fff; }
+  
+  /* یادداشت اسکرین‌شات زیر خلاصه نتایج */
+  .screenshot-mini {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(251,191,36,0.25), rgba(245,158,11,0.25));
+    border: 2px dashed rgba(251,191,36,0.7);
+    color:#fde68a;
+    font-weight: 800;
+    font-size: 0.9rem;
+    animation: pulseHint 2s ease-in-out infinite;
+  }
+  @keyframes pulseHint {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+  
+  .details-box {
+    padding: 15px; border-radius: 18px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .detail-item {
+    padding: 10px; margin-bottom: 8px; border-radius: 12px;
+    background: rgba(0,0,0,0.25);
+    border-right: 4px solid #4facfe;
+    font-size: 0.85rem; line-height:1.7;
+  }
+  .detail-item.correct { border-right-color:#22c55e; background: rgba(34,197,94,0.08); }
+  .detail-item.wrong { border-right-color:#ef4444; background: rgba(239,68,68,0.08); }
+  .detail-item .dq { font-weight:800; color:#fbbf24; margin-bottom:5px; font-size:0.9rem; }
+  .detail-item .da { color:#e0e7ff; margin-bottom:3px; }
+  .detail-item .da b { color:#00f2fe; }
+  .detail-item .correct-answer { color:#86efac; font-weight:700; margin-top:3px; }
+  .detail-item .wrong-mark { color:#fca5a5; font-weight:700; }
+  .detail-item .correct-mark { color:#86efac; font-weight:700; }
+  
+  .screenshot-hint {
+    text-align:center; margin: 12px auto 8px; padding: 12px 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(251,191,36,0.25), rgba(245,158,11,0.25));
+    border: 2px dashed rgba(251,191,36,0.7);
+    color:#fde68a; font-weight:800; font-size:0.95rem; max-width: 700px;
+    animation: pulseHint 2s ease-in-out infinite;
+  }
+  
+  /* فونت کوچک‌تر برای تشریحی تا همه در یک اسکرین‌شات جا شود */
+  .desc-detail-item {
+    padding: 10px 12px; margin-bottom: 7px; border-radius: 10px;
+    background: rgba(0,0,0,0.25);
+    border-right: 3px solid #a855f7;
+    font-size: 0.78rem; line-height:1.55;
+  }
+  .desc-detail-item .dq { font-weight:800; color:#fbbf24; margin-bottom:4px; font-size:0.82rem; }
+  .desc-detail-item .da { color:#e0e7ff; white-space:pre-wrap; font-size:0.78rem; }
+  .desc-detail-item .da b { color:#00f2fe; }
+  
+  #confettiContainer { position:fixed; inset:0; pointer-events:none; z-index:999; overflow:hidden; }
+  .confetti-piece { position:absolute; width: 10px; height: 15px; opacity:0.9; animation: confettiFall linear forwards; }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+  #toast {
+    position:fixed; bottom: 30px; left:50%; transform: translateX(-50%) translateY(100px);
+    background: rgba(239,68,68,0.95); color:#fff; padding: 12px 24px;
+    border-radius: 12px; font-weight:700; z-index: 9999;
+    transition: transform 0.4s; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    font-size:0.95rem;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  .already-played {
+    padding: 15px; border-radius: 12px;
+    background: rgba(239,68,68,0.2);
+    border: 1px solid rgba(239,68,68,0.6);
+    color:#fca5a5; font-size: 0.9rem; font-weight:700;
+    margin-bottom: 15px; line-height:1.7;
+  }
+  
+  .feedback-nav {
+    display:flex; justify-content:center; gap:10px; margin: 12px 0;
+  }
+  .feedback-nav button {
+    padding: 12px 24px; border:none; border-radius: 12px;
+    font-size: 0.95rem; font-weight:800; cursor:pointer;
+    transition: all 0.25s;
+  }
+  .feedback-nav .nav-to-page {
+    background: linear-gradient(135deg, #00f2fe, #a855f7);
+    color:#fff;
+    box-shadow: 0 4px 15px rgba(0,242,254,0.4);
+  }
+  .feedback-nav button:hover { transform: translateY(-2px); }
+  .feedback-nav button:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+<div id="confettiContainer"></div>
+<div id="toast"></div>
+
+<div id="startScreen" class="screen active">
+  <div class="glass">
+    <h1 class="main-title">🎓 آزمون مطالعات اجتماعی 🎓</h1>
+    <p class="subtitle">دروس ۹ و ۱۰ — پایه پنجم ابتدایی</p>
+    <div id="alreadyPlayedMsg" class="already-played" style="display:none;">
+      ⛔ شما قبلاً در این آزمون شرکت کرده‌اید و امکان شرکت مجدد وجود ندارد.
+    </div>
+    <input type="text" id="nameInput" placeholder="نام و نام خانوادگی خود را وارد کن" autocomplete="off">
+    <button class="btn-start" id="startBtn" type="button">🚀 شروع سوالات</button>
+    <div class="designer">طراح: حسین امیری</div>
+  </div>
+</div>
+
+<div id="quizScreen" class="screen">
+  <div class="top-bar">
+    <div class="timer" id="timer">۱۵:۰۰</div>
+    <div class="student-name-display" id="studentNameDisplay"></div>
+  </div>
+  <div class="q-numbers" id="qNumbers"></div>
+  <div class="glass question-card" id="questionCard"></div>
+  <div class="nav-buttons">
+    <button class="nav-btn prev" id="prevBtn" type="button">◀ قبلی</button>
+    <button class="nav-btn next" id="nextBtn" type="button">بعدی ▶</button>
+  </div>
+  <div class="footer-designer">طراح: حسین امیری</div>
+</div>
+
+<div id="feedbackScreen" class="screen">
+  <div class="feedback-wrap">
+    <h1 class="feedback-title">🎉 آفرین! تلاشت عالی بود 🎉</h1>
+    <div class="sticker">🥳</div>
+    
+    <div class="page-indicator">
+      <div class="page-dot active" data-page="1">📝 صفحه تستی‌ها</div>
+      <div class="page-dot" data-page="2">✍️ صفحه تشریحی‌ها</div>
+    </div>
+    
+    <!-- صفحه ۱: تستی‌ها -->
+    <div class="feedback-page active" id="page1">
+      <div class="score-box" id="scoreBox"></div>
+      <div class="details-box" id="mcDetailsBox"></div>
+      <div class="screenshot-hint">📸 از این صفحه اسکرین‌شات بگیر و برای طراح بفرست</div>
+      <div class="feedback-nav">
+        <button class="nav-to-page" onclick="showFeedbackPage(2)">رفتن به صفحه تشریحی‌ها ✍️</button>
+      </div>
+    </div>
+    
+    <!-- صفحه ۲: تشریحی‌ها -->
+    <div class="feedback-page" id="page2">
+      <div class="details-box" id="descDetailsBox"></div>
+      <div class="screenshot-hint">📸 از این صفحه هم اسکرین‌شات بگیر و برای طراح بفرست</div>
+      <div class="feedback-nav">
+        <button class="nav-to-page" onclick="showFeedbackPage(1)">برگشت به صفحه تستی‌ها 📝</button>
+      </div>
+    </div>
+    
+    <div class="footer-designer" style="text-align:center; margin-top:6px;">طراح: حسین امیری</div>
+  </div>
+</div>
+
+<script>
+// ============ ذخیره‌سازی امن ============
+const SafeStorage = {
+  get(key) { try { return window.localStorage.getItem(key); } catch(e) { return null; } },
+  set(key, val) { try { window.localStorage.setItem(key, val); } catch(e) {} }
+};
+
+// ============ سوالات ============
+// ۱۰ تستی + ۵ تشریحی = ۱۵ سوال
+const questions = [
+  { type:'mc', text:'کدام گزینه از خوبی‌های حمل‌ونقل با قطار است؟',
+    options:['سرعت بسیار زیاد دارد','حمل بارهای سنگین با آن ارزان‌تر است','همه شهرها خطوط راه‌آهن دارند','فقط مسافر جابه‌جا می‌کند'], correct:1 },
+  { type:'mc', text:'کدام مورد از معایب حمل‌ونقل با کشتی است؟',
+    options:['هزینه بسیار زیاد','مناسب بارهای سنگین نیست','همه کشورها به دریا دسترسی ندارند','سرعت بسیار زیاد'], correct:2 },
+  { type:'mc', text:'چرا حمل‌ونقل هوایی برای کالاهای سنگین مناسب نیست؟',
+    options:['چون هزینه آن بسیار زیاد است و ظرفیت حمل بار سنگین را ندارد','چون پرواز در شب ممنوع است','چون فرودگاه‌ها کم هستند','چون سوخت هواپیما گران است'], correct:0 },
+  { type:'mc', text:'کدام گزینه درباره «بندر» درست است؟',
+    options:['جایی است که قطارها توقف می‌کنند','جایی در کنار دریا که کشتی‌ها در آن توقف و بارگیری می‌کنند','جایی برای پرواز هواپیماها','جایی برای تولید کالا'], correct:1 },
+  { type:'mc', text:'چرا حرکت در مسیر قطار خطرناک است؟',
+    options:['چون قطارها قدیمی هستند','چون راهبر نمی‌تواند ناگهانی قطار را متوقف کند و قطار ۸۰۰ تا ۱۰۰۰ متر جلو می‌رود','چون مسیر قطار باریک است','چون قطارها ترمز ندارند'], correct:1 },
+  { type:'mc', text:'کدام گزینه از صادرات ایران نیست؟',
+    options:['قالی و خشکبار','نفت و گاز','مس و محصولات کشاورزی','هواپیما و خودروی سواری'], correct:3 },
+  // سوال ۷ جدید: مفهومی و چالشی
+  { type:'mc', text:'چرا در قانون اساسی، وظایف و اختیارات هر قوه به طور جداگانه مشخص شده است؟',
+    options:[
+      'تا هر قوه بتواند بدون نظارت قوه دیگر فعالیت کند',
+      'تا هیچ قوه‌ای قدرت را به تنهایی در دست نگیرد و تعادل بین قوا حفظ شود',
+      'تا رئیس‌جمهور بتواند مستقیم قوانین را تغییر دهد',
+      'تا قوه قضاییه بتواند قوانین جدید تصویب کند'
+    ], correct:1 },
+  { type:'mc', text:'مهم‌ترین وظیفه حکومت کدام است؟',
+    options:['فقط جمع‌آوری مالیات','وضع قوانین، تأمین رفاه مردم، حفظ امنیت و دفاع از کشور','ساخت مسکن برای همه','تعیین قیمت کالاها'], correct:1 },
+  { type:'mc', text:'حکومت سلطنتی پهلوی در چه سالی و به رهبری چه کسی سرنگون شد؟',
+    options:['سال ۱۳۵۷ — به رهبری امام خمینی (ره)','سال ۱۳۵۸ — به رهبری آیت‌الله خامنه‌ای','سال ۱۳۵۶ — به رهبری شهید بهشتی','سال ۱۳۵۹ — به رهبری شهید مطهری'], correct:0 },
+  { type:'mc', text:'کدام گزینه درباره «قوه مقننه» درست است؟',
+    options:['وظیفه آن اجرای قوانین است','از رئیس‌جمهور و هیئت وزیران تشکیل شده','وظیفه آن تصویب قانون است و از مجلس شورای اسلامی و شورای نگهبان تشکیل شده','وظیفه آن رسیدگی به شکایت‌های مردم است'], correct:2 },
+  // تشریحی‌ها (11-15)
+  { type:'desc', text:'خوبی‌ها و بدی‌های حمل‌ونقل با راه‌آهن (قطار) را بنویسید. (حداقل ۲ خوبی و ۲ بدی)',
+    placeholder:'خوبی‌ها: ... / بدی‌ها: ...' },
+  { type:'desc', text:'ناخدای کشتی چه وظایفی بر عهده دارد؟ (۳ مورد)',
+    placeholder:'وظایف ناخدا را بنویس...' },
+  { type:'desc', text:'قوای سه‌گانه کشور را نام ببرید و وظیفه هر کدام را بنویسید.',
+    placeholder:'قوه مقننه: ... / قوه مجریه: ... / قوه قضاییه: ...' },
+  { type:'desc', text:'رهبر جامعه اسلامی چگونه باید باشد تا جامعه را به بهترین شکل هدایت کند؟ (۴ مورد)',
+    placeholder:'ویژگی‌های رهبر را بنویس...' },
+  { type:'desc', text:'به نظر شما چرا حفاظت از منابع طبیعی برای نسل‌های آینده مهم است؟ دو راهکار پیشنهاد بده.',
+    placeholder:'دلیل: ... / راهکار ۱: ... / راهکار ۲: ...' }
+];
+
+const TOTAL_MC = 10;
+const TOTAL_DESC = 5;
+const TOTAL_Q = questions.length;
+
+let currentQ = 0;
+let answers = new Array(TOTAL_Q).fill(null);
+let timeLeft = 900;
+let timerInterval = null;
+let studentName = '';
+let audioCtx = null;
+
+// ============ صدا ============
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+}
+function playTone(freq, duration, type='sine', vol=0.15) {
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+function soundClick(){ playTone(600,0.06,'square',0.08); }
+function soundSelect(){ playTone(880,0.12,'sine',0.15); setTimeout(()=>playTone(1100,0.1,'sine',0.1),60); }
+function soundTick(){ playTone(1000,0.05,'square',0.1); }
+function soundWin(){
+  const notes=[523,659,784,1047,1319];
+  notes.forEach((n,i)=>setTimeout(()=>playTone(n,0.25,'sine',0.18),i*130));
+  setTimeout(()=>playTone(1568,0.5,'sine',0.2), notes.length*130);
+}
+
+function createParticles() {
+  const c = document.getElementById('particles');
+  const colors = ['255,255,255','0,242,254','168,85,247','251,191,36','236,72,153'];
+  for (let i=0; i<40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random()*10+4;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.left = Math.random()*100+'%';
+    p.style.background = `radial-gradient(circle, rgba(${colors[Math.floor(Math.random()*colors.length)]},0.9), rgba(120,200,255,0))`;
+    p.style.animationDuration = (Math.random()*15+10)+'s';
+    p.style.animationDelay = Math.random()*10+'s';
+    c.appendChild(p);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function startExam() {
+  initAudio();
+  if (SafeStorage.get('exam_played') === 'true') {
+    showToast('شما قبلاً در آزمون شرکت کرده‌اید'); return;
+  }
+  const inputEl = document.getElementById('nameInput');
+  const nameVal = (inputEl.value || '').trim();
+  if (!nameVal) {
+    showToast('لطفاً نام و نام خانوادگی خود را وارد کنید');
+    inputEl.focus(); return;
+  }
+  studentName = nameVal;
+  SafeStorage.set('exam_played', 'true');
+  SafeStorage.set('exam_student_name', studentName);
+  soundSelect();
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('quizScreen').classList.add('active');
+  document.getElementById('studentNameDisplay').textContent = studentName;
+  buildQuestionNumbers();
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 60 && timeLeft > 0) {
+      soundTick();
+      document.getElementById('timer').classList.add('warning');
+    }
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishExam();
+    }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft/60);
+  const s = timeLeft % 60;
+  const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const toFa = (n)=>String(n).padStart(2,'0').split('').map(d=>faDigits[+d]).join('');
+  document.getElementById('timer').textContent = toFa(m)+':'+toFa(s);
+}
+
+function buildQuestionNumbers() {
+  const c = document.getElementById('qNumbers');
+  c.innerHTML = '';
+  const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const toFa = (n)=>String(n).split('').map(d=>faDigits[+d]).join('');
+  questions.forEach((q,i)=>{
+    const el = document.createElement('div');
+    el.className = 'q-num';
+    el.textContent = toFa(i+1);
+    el.dataset.index = i;
+    el.addEventListener('click', ()=>{
+      soundClick();
+      currentQ = i;
+      renderQuestion();
+    });
+    c.appendChild(el);
+  });
+}
+function updateQuestionNumbers() {
+  document.querySelectorAll('.q-num').forEach((el,i)=>{
+    el.classList.remove('current','answered');
+    if (i === currentQ) el.classList.add('current');
+    const a = answers[i];
+    if (a !== null && a !== undefined && a !== '') el.classList.add('answered');
+  });
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const card = document.getElementById('questionCard');
+  const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const toFa = (n)=>String(n).split('').map(d=>faDigits[+d]).join('');
+  
+  let html = `
+    <div class="q-header">
+      <span class="q-badge">سوال ${toFa(currentQ+1)} از ${toFa(TOTAL_Q)}</span>
+      <span class="q-type">${q.type==='mc'?'✏️ تستی':'📝 تشریحی'}</span>
+    </div>
+    <div class="q-text">${q.text}</div>
+  `;
+  
+  if (q.type === 'mc') {
+    html += '<div class="options">';
+    const letters = ['الف','ب','ج','د'];
+    q.options.forEach((opt,i)=>{
+      const selected = answers[currentQ] === i ? 'selected' : '';
+      html += `<div class="option ${selected}" data-opt="${i}">
+        <span class="opt-letter">${letters[i]}</span>${opt}
+      </div>`;
+    });
+    html += '</div>';
+  } else {
+    const val = answers[currentQ] || '';
+    html += `<textarea class="desc-textarea" id="descInput" placeholder="${q.placeholder}">${val}</textarea>`;
+  }
+  
+  card.innerHTML = html;
+  card.style.animation = 'none';
+  setTimeout(()=>card.style.animation='slideIn 0.5s ease', 10);
+  
+  if (q.type === 'mc') {
+    card.querySelectorAll('.option').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        const idx = +opt.dataset.opt;
+        answers[currentQ] = idx;
+        soundSelect();
+        card.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+        opt.classList.add('selected');
+        updateQuestionNumbers();
+      });
+    });
+  } else {
+    const ta = document.getElementById('descInput');
+    if (ta) {
+      ta.addEventListener('input', ()=>{
+        answers[currentQ] = ta.value;
+        updateQuestionNumbers();
+      });
+    }
+  }
+  
+  updateQuestionNumbers();
+  document.getElementById('prevBtn').disabled = currentQ === 0;
+  document.getElementById('nextBtn').textContent = currentQ === TOTAL_Q-1 ? '🏁 پایان آزمون' : 'بعدی ▶';
+}
+
+function goPrev() { if (currentQ > 0) { currentQ--; renderQuestion(); } }
+function goNext() {
+  const q = questions[currentQ];
+  if (q.type === 'desc' && (!answers[currentQ] || answers[currentQ].trim() === '')) {
+    showToast('لطفاً پاسخ خود را بنویسید'); return;
+  }
+  if (q.type === 'mc' && (answers[currentQ] === null || answers[currentQ] === undefined)) {
+    showToast('لطفاً یک گزینه انتخاب کنید'); return;
+  }
+  if (currentQ < TOTAL_Q-1) {
+    currentQ++; renderQuestion();
+  } else {
+    finishExam();
+  }
+}
+
+function showFeedbackPage(n) {
+  soundClick();
+  document.querySelectorAll('.feedback-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.page-dot').forEach(d=>d.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+  document.querySelector('.page-dot[data-page="'+n+'"]').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function finishExam() {
+  clearInterval(timerInterval);
+  soundWin();
+  
+  let correctCount = 0, wrongCount = 0;
+  for (let i=0; i<TOTAL_MC; i++) {
+    if (answers[i] === questions[i].correct) correctCount++;
+    else wrongCount++;
+  }
+  
+  const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const toFa = (n)=>String(n).split('').map(d=>faDigits[+d]).join('');
+  
+  const scoreBox = document.getElementById('scoreBox');
+  scoreBox.innerHTML = `
+    <h3>📊 خلاصه نتایج تستی‌ها</h3>
+    <div class="score-item correct">✅ صحیح: ${toFa(correctCount)} از ${toFa(TOTAL_MC)}</div>
+    <div class="score-item wrong">❌ غلط: ${toFa(wrongCount)} از ${toFa(TOTAL_MC)}</div>
+    <div class="score-item total">🏆 امتیاز تستی: ${toFa(correctCount*10)} از ۱۰۰</div>
+    <div class="student-info">دانش‌آموز: <b>${studentName}</b></div>
+    <div class="screenshot-mini">📸 از این قسمت (خلاصه نتایج) عکس بگیر و بفرست</div>
+  `;
+  
+  const mcBox = document.getElementById('mcDetailsBox');
+  let mcHTML = '<h3 style="color:#00f2fe; margin-bottom:10px; font-size:0.95rem;">📋 جزئیات پاسخ‌های تستی</h3>';
+  const letters = ['الف','ب','ج','د'];
+  
+  for (let i=0; i<TOTAL_MC; i++) {
+    const q = questions[i];
+    const a = answers[i];
+    const isCorrect = a === q.correct;
+    mcHTML += `
+      <div class="detail-item ${isCorrect?'correct':'wrong'}">
+        <div class="dq">س ${toFa(i+1)}: ${q.text}</div>
+        <div class="da">پاسخ شما: <b>${a!==null && a!==undefined ? letters[a]+') '+q.options[a] : '— (بدون پاسخ)'}</b></div>
+        ${isCorrect 
+          ? '<div class="correct-mark">✅ درست!</div>' 
+          : `<div class="wrong-mark">❌ نادرست</div>
+             <div class="correct-answer">✅ پاسخ صحیح: ${letters[q.correct]}) ${q.options[q.correct]}</div>`}
+      </div>
+    `;
+  }
+  mcBox.innerHTML = mcHTML;
+  
+  const descBox = document.getElementById('descDetailsBox');
+  let descHTML = '<h3 style="color:#00f2fe; margin-bottom:8px; font-size:0.9rem;">📋 پاسخ‌های تشریحی شما</h3>';
+  for (let i=TOTAL_MC; i<TOTAL_Q; i++) {
+    const q = questions[i];
+    const a = answers[i];
+    descHTML += `
+      <div class="desc-detail-item">
+        <div class="dq">س ${toFa(i+1)}: ${q.text}</div>
+        <div class="da">${a && a.trim() ? a : '— (بدون پاسخ)'}</div>
+      </div>
+    `;
+  }
+  descBox.innerHTML = descHTML;
+  
+  document.getElementById('quizScreen').classList.remove('active');
+  document.getElementById('feedbackScreen').classList.add('active');
+  showFeedbackPage(1);
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const c = document.getElementById('confettiContainer');
+  const colors = ['#fbbf24','#f59e0b','#ec4899','#a855f7','#4facfe','#00f2fe','#22c55e','#ef4444'];
+  for (let i=0; i<120; i++) {
+    setTimeout(()=>{
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random()*100+'%';
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      piece.style.animationDuration = (Math.random()*3+2)+'s';
+      piece.style.width = (Math.random()*8+6)+'px';
+      piece.style.height = (Math.random()*12+8)+'px';
+      piece.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+      c.appendChild(piece);
+      setTimeout(()=>piece.remove(), 5500);
+    }, i*30);
+  }
+}
+
+function init() {
+  createParticles();
+  if (SafeStorage.get('exam_played') === 'true') {
+    document.getElementById('alreadyPlayedMsg').style.display = 'block';
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('nameInput').disabled = true;
+  }
+  document.getElementById('startBtn').addEventListener('click', startExam);
+  document.getElementById('nameInput').addEventListener('keypress', (e)=>{
+    if (e.key === 'Enter') startExam();
+  });
+  document.getElementById('prevBtn').addEventListener('click', ()=>{ soundClick(); goPrev(); });
+  document.getElementById('nextBtn').addEventListener('click', ()=>{ soundClick(); goNext(); });
+  document.querySelectorAll('.page-dot').forEach(dot=>{
+    dot.addEventListener('click', ()=> showFeedbackPage(+dot.dataset.page));
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
